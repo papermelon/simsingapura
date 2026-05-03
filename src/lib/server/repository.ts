@@ -4,6 +4,8 @@ import { buildSeedAgents, seedTowns, seedWorld } from "@/lib/seed";
 import {
   applyBackgroundTick,
   applyPolicySimulation,
+  makeFallbackEvaluation,
+  makeFallbackPolicyEffect,
   makeFallbackFlipbookFrames
 } from "@/lib/simulation";
 import type {
@@ -372,7 +374,7 @@ export async function castVote(policyId: string, sessionId: string, voteType: Vo
   return getState();
 }
 
-export async function finalizePolicy(policyId: string): Promise<AppState> {
+export async function finalizePolicy(policyId: string, options: { fast?: boolean } = {}): Promise<AppState> {
   const supabase = getSupabaseServiceClient();
   const timestamp = now();
 
@@ -406,9 +408,13 @@ export async function finalizePolicy(policyId: string): Promise<AppState> {
 
     policy.status = "applied";
     policy.appliedAt = timestamp;
-    const effect = await generatePolicyEffect(policy, store.towns);
+    const effect = options.fast
+      ? makeFallbackPolicyEffect(policy, store.towns)
+      : await generatePolicyEffect(policy, store.towns);
     const simulation = applyPolicySimulation(snapshotMemoryStore(), policy, effect);
-    const evaluation = await generatePolicyEvaluation(policy, simulation.effect, simulation.towns, simulation.agents);
+    const evaluation = options.fast
+      ? makeFallbackEvaluation(policy, simulation.effect, simulation.towns)
+      : await generatePolicyEvaluation(policy, simulation.effect, simulation.towns, simulation.agents);
     store.world = simulation.world;
     store.towns = simulation.towns;
     store.agents = simulation.agents;
@@ -472,14 +478,18 @@ export async function finalizePolicy(policyId: string): Promise<AppState> {
     appliedAt: timestamp
   };
   const state = await getState();
-  const effect = await generatePolicyEffect(appliedPolicy, state.towns);
+  const effect = options.fast
+    ? makeFallbackPolicyEffect(appliedPolicy, state.towns)
+    : await generatePolicyEffect(appliedPolicy, state.towns);
   const simulation = applyPolicySimulation(state, appliedPolicy, effect);
-  const evaluation = await generatePolicyEvaluation(
-    appliedPolicy,
-    simulation.effect,
-    simulation.towns,
-    simulation.agents
-  );
+  const evaluation = options.fast
+    ? makeFallbackEvaluation(appliedPolicy, simulation.effect, simulation.towns)
+    : await generatePolicyEvaluation(
+        appliedPolicy,
+        simulation.effect,
+        simulation.towns,
+        simulation.agents
+      );
   const evalEvent: Event = {
     id: makeId(),
     eventType: "policy-eval",
