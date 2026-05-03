@@ -14,3 +14,15 @@
 - Re-ran `npm run typecheck` by itself after the clean build; it passed. A concurrent typecheck/build run can race on `.next/types`, so final verification was run sequentially.
 - Restarted the app at `http://localhost:3001`.
 - Browser-tested policy submission, Town targeting, support vote, finalization, eval update, live feed, and refresh persistence.
+
+## 2026-05-03 Persona MVP Simplification
+
+- Streamlined the active UI away from Town targeting and voting into a persona-first MVP.
+- Removed the visible Town map, Town selector, vote countdown, support/veto controls, Town inspector, bottom toolbar, and flipbook from the active screen.
+- Reframed the first screen around four world metrics, one Policy Lab panel, persistent persona reaction cards, a compact Policy Eval panel, and a short Outcomes feed.
+- Removed the old Town/voting React components from `src/components/SimSingapuraGame.tsx` so they cannot accidentally reappear.
+- Changed policy runs from a 30-second voting flow to one-click global simulation for the MVP.
+- Added a fast deterministic finalization option for the browser demo so OpenAI calls do not block the core policy test flow.
+- Kept Supabase-backed persistence and the full API surface in place for later expansion.
+- Reduced client update noise by replacing Supabase realtime subscriptions with light polling and slower deterministic background ticks in the MVP UI.
+- Verified `npm run typecheck` and a clean `npm run build`.
