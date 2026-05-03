@@ -1745,3 +1745,360 @@ button {
     min-width: 0;
   }
 }
+
+/* Focused demo UI: keep only core interactive simulation surfaces. */
+.focused-shell {
+  min-height: 100vh;
+  height: 100vh;
+  overflow: hidden;
+  background: #071118;
+}
+
+.focused-shell .top-bar {
+  grid-template-columns: 260px minmax(360px, 1fr) 150px;
+  min-height: 68px;
+  padding: 8px;
+  background: linear-gradient(180deg, #141e24, #081015);
+}
+
+.focused-shell .world-metrics {
+  grid-template-columns: repeat(4, minmax(120px, 1fr));
+}
+
+.focused-shell .world-metric {
+  min-height: 52px;
+}
+
+.focused-layout {
+  display: grid;
+  grid-template-columns: 320px minmax(620px, 1fr) 360px;
+  gap: 10px;
+  height: calc(100vh - 84px);
+  padding: 10px;
+  background:
+    radial-gradient(circle at 52% 42%, rgba(40, 116, 110, 0.24), transparent 34%),
+    #071118;
+}
+
+.focused-layout .policy-console {
+  position: relative;
+  inset: auto;
+  width: auto;
+  max-height: none;
+  overflow: auto;
+  padding: 12px;
+  background: linear-gradient(180deg, rgba(23, 34, 36, 0.98), rgba(10, 18, 20, 0.98));
+}
+
+.focused-layout .policy-console .panel-title,
+.focused-right-rail .panel-title,
+.focused-map-stage .panel-title {
+  min-height: 26px;
+  font-size: 0.9rem;
+}
+
+.focused-layout .preset-rail {
+  grid-template-columns: 1fr;
+}
+
+.focused-layout .preset-rail button {
+  min-height: 38px;
+}
+
+.focused-layout .intervention-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  max-height: 132px;
+  overflow: auto;
+}
+
+.focused-layout .intervention-row button {
+  flex: none;
+  width: 100%;
+  min-height: 34px;
+}
+
+.focused-layout .town-chip-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-height: 170px;
+  padding-right: 2px;
+}
+
+.focused-layout .command-button {
+  min-height: 46px;
+  margin-top: auto;
+}
+
+.focused-map-stage {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 10px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.focused-map-stage > .pending-strip {
+  position: relative;
+  inset: auto;
+  min-height: 44px;
+  margin: 0;
+}
+
+.focused-city-canvas {
+  position: relative;
+  inset: auto;
+  min-height: 0;
+  height: 100%;
+  border: 2px solid rgba(87, 109, 109, 0.42);
+  border-radius: 8px;
+  background: none;
+  box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.32);
+}
+
+.singapore-map {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 420px;
+}
+
+.map-water {
+  fill: #12364d;
+}
+
+.map-water-label {
+  fill: rgba(210, 231, 232, 0.2);
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: 8px;
+}
+
+.map-water-label.south {
+  font-size: 18px;
+  letter-spacing: 7px;
+}
+
+.singapore-mainland {
+  fill: #5f9d57;
+  stroke: rgba(230, 247, 215, 0.8);
+  stroke-width: 4;
+}
+
+.singapore-coast-detail {
+  fill: none;
+  stroke: rgba(233, 247, 219, 0.28);
+  stroke-width: 3;
+}
+
+.offshore-island {
+  fill: #7fbf5b;
+  stroke: rgba(230, 247, 215, 0.7);
+  stroke-width: 3;
+}
+
+.mrt-line {
+  fill: none;
+  stroke-width: 7;
+  stroke-linecap: round;
+  opacity: 0.88;
+}
+
+.mrt-line.east-west {
+  stroke: #f27b55;
+}
+
+.mrt-line.north-east {
+  stroke: #a26be7;
+}
+
+.mrt-line.north-south {
+  stroke: #da5959;
+}
+
+.mrt-line.circle {
+  stroke: #f0c552;
+  stroke-width: 5;
+  opacity: 0.76;
+}
+
+.town-node {
+  cursor: pointer;
+  outline: none;
+  animation: tileIn 240ms ease both;
+  animation-delay: var(--tile-delay);
+}
+
+.town-region {
+  fill: color-mix(in srgb, var(--state-color) 72%, #ffffff 10%);
+  stroke: rgba(7, 14, 15, 0.85);
+  stroke-width: 3;
+  opacity: 0.96;
+  transition:
+    transform 140ms ease,
+    stroke-width 140ms ease,
+    opacity 140ms ease;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.town-core {
+  fill: rgba(255, 255, 255, 0.18);
+  stroke: rgba(255, 255, 255, 0.48);
+  stroke-width: 1.5;
+  pointer-events: none;
+}
+
+.town-node:hover .town-region,
+.town-node.selected .town-region {
+  opacity: 1;
+  stroke: #fff0a6;
+  stroke-width: 5;
+  transform: scale(1.08);
+}
+
+.town-label-bg {
+  fill: rgba(8, 15, 17, 0.74);
+  stroke: rgba(255, 255, 255, 0.18);
+  stroke-width: 1;
+  pointer-events: none;
+}
+
+.town-label,
+.town-sub-label,
+.town-policy-dot {
+  pointer-events: none;
+  text-anchor: middle;
+  font-weight: 900;
+  paint-order: stroke;
+  stroke: rgba(0, 0, 0, 0.58);
+  stroke-width: 3px;
+}
+
+.town-label {
+  fill: #fff4d7;
+  font-size: 18px;
+}
+
+.town-sub-label {
+  fill: #bfe7d0;
+  font-size: 12px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.town-policy-dot {
+  fill: #fff1a8;
+  font-size: 20px;
+}
+
+.focused-map-stage .town-inspector {
+  position: relative;
+  inset: auto;
+  width: auto;
+  padding: 12px;
+  background: linear-gradient(180deg, rgba(22, 33, 36, 0.96), rgba(10, 17, 20, 0.96));
+}
+
+.focused-map-stage .town-inspector p {
+  margin: 6px 0 10px;
+}
+
+.focused-map-stage .inspector-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.focused-right-rail {
+  display: grid;
+  grid-template-rows: minmax(180px, auto) minmax(0, 1fr);
+  gap: 10px;
+  min-height: 0;
+}
+
+.focused-right-rail .dock-panel {
+  min-height: 0;
+  overflow: hidden;
+  border: 2px solid var(--edge-dark);
+  border-radius: 8px;
+  background: linear-gradient(180deg, rgba(18, 28, 31, 0.98), rgba(8, 14, 18, 0.98));
+}
+
+.focused-right-rail .score-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.focused-right-rail .eval-panel p,
+.focused-right-rail .eval-panel small {
+  display: -webkit-box;
+  overflow: hidden;
+  white-space: normal;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.focused-right-rail .right-panel {
+  min-height: 0;
+  border: 2px solid var(--edge-dark);
+  border-radius: 8px;
+}
+
+.focused-right-rail .feed-list {
+  min-height: 0;
+}
+
+.focused-right-rail .feed-event {
+  grid-template-columns: 32px 1fr;
+  padding: 11px 10px;
+}
+
+.focused-right-rail .feed-event p {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+
+@media (max-width: 1280px) {
+  .focused-shell {
+    height: auto;
+    min-height: 100vh;
+    overflow: auto;
+  }
+
+  .focused-shell .top-bar {
+    grid-template-columns: 1fr;
+  }
+
+  .focused-shell .world-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .focused-layout {
+    grid-template-columns: 320px minmax(0, 1fr);
+    height: auto;
+  }
+
+  .focused-right-rail {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(280px, 0.75fr) minmax(360px, 1.25fr);
+    grid-template-rows: minmax(260px, 360px);
+  }
+}
+
+@media (max-width: 860px) {
+  .focused-layout,
+  .focused-right-rail {
+    grid-template-columns: 1fr;
+  }
+
+  .focused-map-stage {
+    min-height: auto;
+  }
+
+  .focused-city-canvas {
+    height: 520px;
+  }
+
+  .focused-map-stage .inspector-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
