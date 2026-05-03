@@ -152,6 +152,30 @@ create policy "public read events" on events for select using (true);
 create policy "public read evals" on policy_evaluations for select using (true);
 create policy "public read frames" on flipbook_frames for select using (true);
 
+grant usage on schema public to anon, authenticated, service_role;
+
+grant select on
+  world_state,
+  towns,
+  agents,
+  policies,
+  events,
+  policy_votes,
+  policy_evaluations,
+  flipbook_frames
+to anon, authenticated;
+
+grant all on
+  world_state,
+  towns,
+  agents,
+  policies,
+  events,
+  policy_votes,
+  policy_evaluations,
+  flipbook_frames
+to service_role;
+
 do $$
 begin
   alter publication supabase_realtime add table events;

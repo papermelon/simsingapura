@@ -1,36 +1,24 @@
 "use client";
 
 import {
-  Baby,
-  BarChart3,
   BadgeDollarSign,
   BrainCircuit,
-  BriefcaseBusiness,
-  Bus,
   Check,
   Clock3,
-  Factory,
   Filter,
   HeartPulse,
   Home,
   Hourglass,
   Landmark,
-  Layers,
-  Map,
-  MoreHorizontal,
-  Pause,
   Play,
   RefreshCcw,
-  Settings,
   ShieldCheck,
   Sparkles,
   ThumbsDown,
   ThumbsUp,
-  TreePine,
   Users,
   Vote,
-  Waves,
-  Zap
+  Waves
 } from "lucide-react";
 import type { CSSProperties, Dispatch, ReactNode, SetStateAction } from "react";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -38,7 +26,6 @@ import { getBrowserSupabase } from "@/lib/clientSupabase";
 import type {
   AppState,
   Event,
-  FlipbookFrame,
   Policy,
   PolicyCreateInput,
   PolicyEvaluation,
@@ -132,18 +119,27 @@ const statusLabel: Record<VisualState, string> = {
 };
 
 const townPositions: Record<string, { x: number; y: number; size: "sm" | "md" | "lg" }> = {
-  woodlands: { x: 18, y: 19, size: "md" },
-  yishun: { x: 34, y: 24, size: "sm" },
-  punggol: { x: 61, y: 18, size: "md" },
-  "pasir-ris": { x: 77, y: 31, size: "sm" },
-  tampines: { x: 72, y: 41, size: "lg" },
-  sengkang: { x: 53, y: 31, size: "md" },
-  "toa-payoh": { x: 48, y: 46, size: "sm" },
-  queenstown: { x: 39, y: 58, size: "sm" },
-  clementi: { x: 25, y: 55, size: "sm" },
-  jurong: { x: 15, y: 65, size: "lg" },
-  bedok: { x: 67, y: 55, size: "md" },
-  "bukit-merah-tiong-bahru": { x: 50, y: 69, size: "md" }
+  woodlands: { x: 220, y: 130, size: "lg" },
+  yishun: { x: 355, y: 145, size: "md" },
+  punggol: { x: 610, y: 125, size: "md" },
+  "pasir-ris": { x: 735, y: 180, size: "md" },
+  tampines: { x: 700, y: 260, size: "lg" },
+  sengkang: { x: 560, y: 185, size: "md" },
+  "toa-payoh": { x: 500, y: 285, size: "sm" },
+  queenstown: { x: 420, y: 345, size: "sm" },
+  clementi: { x: 315, y: 335, size: "sm" },
+  jurong: { x: 205, y: 330, size: "lg" },
+  bedok: { x: 620, y: 340, size: "md" },
+  "bukit-merah-tiong-bahru": { x: 500, y: 395, size: "md" }
+};
+
+const statusColor: Record<VisualState, string> = {
+  stable: "#69c779",
+  optimistic: "#42c98f",
+  stressed: "#f0ad4e",
+  crisis: "#e65f5c",
+  unequal: "#b66ee8",
+  recovering: "#4ec8c1"
 };
 
 function sessionId() {
@@ -191,17 +187,11 @@ function latestEvaluationForPolicy(policy: Policy | undefined, evaluations: Poli
   return evaluations.find((evaluation) => evaluation.policyId === policy.id) ?? evaluations[0];
 }
 
-function framesForPolicy(policy: Policy | undefined, frames: FlipbookFrame[]) {
-  if (!policy) return frames.slice(0, 3);
-  const matching = frames.filter((frame) => frame.policyId === policy.id);
-  return (matching.length ? matching : frames).sort((a, b) => a.frameIndex - b.frameIndex).slice(0, 3);
-}
-
 function eventIcon(event: Event) {
   if (event.eventType.includes("policy")) return <Landmark size={18} />;
   if (event.eventType.includes("agent")) return <Users size={18} />;
   if (event.eventType.includes("tick")) return <Waves size={18} />;
-  if (event.eventType.includes("friction")) return <Factory size={18} />;
+  if (event.eventType.includes("friction")) return <HeartPulse size={18} />;
   return <Sparkles size={18} />;
 }
 
@@ -285,7 +275,6 @@ export function SimSingapuraGame() {
     [state.policies]
   );
   const latestEvaluation = latestEvaluationForPolicy(latestAppliedPolicy, state.evaluations);
-  const flipbookFrames = framesForPolicy(latestAppliedPolicy, state.flipbookFrames);
   const selectedTown = useMemo(
     () => state.towns.find((town) => selectedTownIds.includes(town.id)) ?? state.towns[0],
     [selectedTownIds, state.towns]
@@ -373,50 +362,50 @@ export function SimSingapuraGame() {
   const liveLabel = getBrowserSupabase() ? "LIVE" : "LOCAL";
 
   return (
-    <main className="game-shell">
+    <main className="game-shell focused-shell">
       <TopWorldBar state={state} loading={loading} liveLabel={liveLabel} onSeed={seed} />
 
-      <section className="game-board">
-        <SideToolbar />
+      <section className="focused-layout">
+        <PolicyConsole
+          state={state}
+          targetScope={targetScope}
+          setTargetScope={setTargetScope}
+          selectedTownIds={selectedTownIds}
+          setSelectedTownIds={setSelectedTownIds}
+          toggleTown={toggleTown}
+          policyType={policyType}
+          setPolicyType={setPolicyType}
+          title={title}
+          setTitle={setTitle}
+          description={description}
+          setDescription={setDescription}
+          submitting={submitting}
+          loading={loading}
+          error={error}
+          applyPreset={applyPreset}
+          submitPolicy={submitPolicy}
+        />
 
-        <section className="map-stage" aria-label="Town simulation">
+        <section className="map-stage focused-map-stage" aria-label="Town simulation">
+          <PendingPolicyStrip policy={activePending} nowMs={nowMs} onVote={vote} />
           <CityCanvas
             towns={state.towns}
             policies={state.policies}
             selectedTownIds={selectedTownIds}
             onTownClick={toggleTown}
           />
-          <PolicyConsole
-            state={state}
-            targetScope={targetScope}
-            setTargetScope={setTargetScope}
-            selectedTownIds={selectedTownIds}
-            setSelectedTownIds={setSelectedTownIds}
-            toggleTown={toggleTown}
-            policyType={policyType}
-            setPolicyType={setPolicyType}
-            title={title}
-            setTitle={setTitle}
-            description={description}
-            setDescription={setDescription}
-            submitting={submitting}
-            loading={loading}
-            error={error}
-            applyPreset={applyPreset}
-            submitPolicy={submitPolicy}
-          />
-          <PendingPolicyStrip policy={activePending} nowMs={nowMs} onVote={vote} />
           {selectedTown ? <TownInspector town={selectedTown} policies={state.policies} /> : null}
-          <MiniMap towns={state.towns} selectedTownIds={selectedTownIds} onTownClick={toggleTown} />
-          <BottomActionBar evaluation={latestEvaluation} frames={flipbookFrames} />
         </section>
 
-        <RightLiveFeed
-          events={state.events}
-          towns={state.towns}
-          collapsed={feedCollapsed}
-          onToggle={() => setFeedCollapsed((value) => !value)}
-        />
+        <aside className="focused-right-rail">
+          <PolicyEvalPanel evaluation={latestEvaluation} />
+          <RightLiveFeed
+            events={state.events}
+            towns={state.towns}
+            collapsed={feedCollapsed}
+            onToggle={() => setFeedCollapsed((value) => !value)}
+          />
+        </aside>
       </section>
     </main>
   );
@@ -446,8 +435,6 @@ function TopWorldBar({
       <div className="world-metrics">
         <WorldMetric icon={<BadgeDollarSign size={18} />} label="GDP" value={world ? formatMetric(world.gdp, 1) : "--"} delta="index" />
         <WorldMetric icon={<Home size={18} />} label="Cost" value={world ? formatMetric(world.costOfLiving, 1) : "--"} delta="index" />
-        <WorldMetric icon={<Baby size={18} />} label="Fertility" value={world ? formatMetric(world.fertilityRate, 2) : "--"} delta="rate" />
-        <WorldMetric icon={<BriefcaseBusiness size={18} />} label="Jobs" value={world ? `${formatMetric(world.employmentRate, 1)}%` : "--"} delta="employment" />
         <WorldMetric icon={<Users size={18} />} label="Sentiment" value={world ? `${formatMetric(world.publicSentiment, 0)}%` : "--"} delta="public" />
         <WorldMetric icon={<ShieldCheck size={18} />} label="Trust" value={world ? `${formatMetric(world.socialTrust, 0)}%` : "--"} delta="social" />
       </div>
@@ -462,29 +449,6 @@ function TopWorldBar({
         Reset World
       </button>
     </header>
-  );
-}
-
-function SideToolbar() {
-  const tools = [
-    [Map, "Town map"],
-    [Layers, "Pressure layers"],
-    [Users, "Agents"],
-    [Factory, "Industry"],
-    [Zap, "Utilities"],
-    [TreePine, "Environment"],
-    [ShieldCheck, "Policy risk"],
-    [BarChart3, "Metrics"]
-  ] as const;
-
-  return (
-    <nav className="side-toolbar" aria-label="Simulation tools">
-      {tools.map(([Icon, label]) => (
-        <button key={label} type="button" title={label} aria-label={label}>
-          <Icon size={19} />
-        </button>
-      ))}
-    </nav>
   );
 }
 
@@ -720,73 +684,6 @@ function TownInspector({ town, policies }: { town: Town; policies: Policy[] }) {
   );
 }
 
-function MiniMap({
-  towns,
-  selectedTownIds,
-  onTownClick
-}: {
-  towns: Town[];
-  selectedTownIds: string[];
-  onTownClick: (townId: string) => void;
-}) {
-  return (
-    <section className="hud-panel mini-map" aria-label="Town overview">
-      <div className="mini-map-title">
-        <Map size={15} />
-        <span>Town Overview</span>
-      </div>
-      <div className="mini-map-surface">
-        {towns.map((town) => {
-          const position = townPositions[town.id] ?? { x: 50, y: 50, size: "sm" as const };
-          return (
-            <button
-              key={town.id}
-              type="button"
-              className={`${town.visualState} ${selectedTownIds.includes(town.id) ? "selected" : ""}`}
-              style={{ "--x": position.x, "--y": position.y } as CSSProperties}
-              title={town.name}
-              onClick={() => onTownClick(town.id)}
-            />
-          );
-        })}
-      </div>
-      <div className="mini-map-controls">
-        <button type="button" title="Zoom out">-</button>
-        <span>100%</span>
-        <button type="button" title="Zoom in">+</button>
-      </div>
-    </section>
-  );
-}
-
-function BottomActionBar({ evaluation, frames }: { evaluation?: PolicyEvaluation; frames: FlipbookFrame[] }) {
-  const navItems = [
-    [Home, "Zones"],
-    [Factory, "Infrastructure"],
-    [Bus, "Transport"],
-    [Zap, "Utilities"],
-    [TreePine, "Environment"],
-    [BarChart3, "Economy"],
-    [ShieldCheck, "Policies"],
-    [MoreHorizontal, "More"]
-  ] as const;
-
-  return (
-    <section className="bottom-action-bar" aria-label="Simulation action bar">
-      <nav>
-        {navItems.map(([Icon, label]) => (
-          <button key={label} type="button" title={label}>
-            <Icon size={19} />
-            <span>{label}</span>
-          </button>
-        ))}
-      </nav>
-      <PolicyEvalPanel evaluation={evaluation} />
-      <FlipbookPanel frames={frames} />
-    </section>
-  );
-}
-
 function WorldMetric({
   icon,
   label,
@@ -866,25 +763,34 @@ function CityCanvas({
   onTownClick: (townId: string) => void;
 }) {
   return (
-    <div className="city-canvas">
-      <div className="city-map-art" aria-hidden="true">
-        <div className="water-label north">Johor Strait</div>
-        <div className="water-label south">Singapore Strait</div>
-        <div className="island island-main" />
-        <div className="island island-west" />
-        <div className="island island-south" />
-        <div className="island island-east" />
-        <div className="route-line route-north" />
-        <div className="route-line route-east" />
-        <div className="route-line route-west" />
-        <div className="route-line route-loop" />
-        <div className="landmark cluster-downtown" />
-        <div className="landmark cluster-port" />
-        <div className="landmark cluster-air" />
-      </div>
-      <div className="town-grid map-pins">
+    <div className="city-canvas focused-city-canvas">
+      <svg className="singapore-map" viewBox="0 0 1000 520" role="img" aria-label="Interactive Singapore Town map">
+        <defs>
+          <filter id="mapShadow" x="-20%" y="-20%" width="140%" height="140%">
+            <feDropShadow dx="0" dy="12" stdDeviation="10" floodColor="#061018" floodOpacity="0.34" />
+          </filter>
+        </defs>
+        <rect className="map-water" width="1000" height="520" rx="28" />
+        <text className="map-water-label" x="620" y="72">JOHOR STRAIT</text>
+        <text className="map-water-label south" x="510" y="476">SINGAPORE STRAIT</text>
+        <path
+          className="singapore-mainland"
+          filter="url(#mapShadow)"
+          d="M54 322 C78 236 140 166 234 128 C319 94 389 73 487 82 C570 89 623 118 688 145 C763 176 843 196 927 248 C960 270 944 328 890 342 C827 358 775 356 718 383 C657 413 595 430 520 414 C452 400 413 377 346 398 C257 426 181 405 118 371 C78 350 48 354 54 322 Z"
+        />
+        <path
+          className="singapore-coast-detail"
+          d="M115 333 C184 278 275 250 378 258 C481 264 560 293 650 292 C746 291 820 301 900 324"
+        />
+        <path className="offshore-island sentosa" d="M402 453 C439 430 492 432 530 455 C505 481 433 482 402 453 Z" />
+        <path className="offshore-island ubin" d="M792 128 C828 112 878 117 908 144 C876 168 821 163 792 128 Z" />
+        <path className="offshore-island tekong" d="M894 166 C929 151 969 164 984 195 C952 216 903 206 894 166 Z" />
+        <path className="mrt-line east-west" d="M168 331 C282 300 383 302 503 319 C616 336 707 313 822 276" />
+        <path className="mrt-line north-east" d="M514 386 C518 312 548 244 620 139" />
+        <path className="mrt-line north-south" d="M332 342 C366 274 365 202 320 126" />
+        <path className="mrt-line circle" d="M398 350 C430 290 496 254 572 267 C642 279 664 335 622 376 C574 423 456 410 398 350 Z" />
         {towns.map((town, index) => (
-          <TownTile
+          <TownMarker
             key={town.id}
             town={town}
             index={index}
@@ -893,12 +799,12 @@ function CityCanvas({
             onClick={() => onTownClick(town.id)}
           />
         ))}
-      </div>
+      </svg>
     </div>
   );
 }
 
-function TownTile({
+function TownMarker({
   town,
   index,
   selected,
@@ -921,38 +827,45 @@ function TownTile({
 
   const position = townPositions[town.id] ?? { x: 50, y: 50, size: "sm" as const };
   const stressIndex = pressureScore(town);
+  const radius = position.size === "lg" ? 42 : position.size === "md" ? 36 : 30;
+  const labelYOffset = radius + 20;
+  const activePolicy = activePolicies[0];
 
   return (
-    <button
-      type="button"
-      className={`town-tile map-pin ${position.size} ${town.visualState} ${selected ? "selected" : ""}`}
+    <g
+      className={`town-node ${town.visualState} ${selected ? "selected" : ""}`}
+      role="button"
+      tabIndex={0}
       onClick={onClick}
-      style={{ "--x": position.x, "--y": position.y, "--tile-delay": `${index * 20}ms` } as CSSProperties}
-      title={`${town.name} Town`}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          onClick();
+        }
+      }}
+      style={
+        {
+          "--state-color": statusColor[town.visualState],
+          "--tile-delay": `${index * 20}ms`
+        } as CSSProperties
+      }
+      aria-label={`${town.name} Town, ${statusLabel[town.visualState]}, pressure ${stressIndex}`}
     >
-      <div className="tile-roof">
-        <span>{town.name}</span>
-        <b>{statusLabel[town.visualState]}</b>
-      </div>
-      <div className="zone-label">Zone / {town.zone}</div>
-      <div className="mini skyline" aria-hidden="true">
-        <span />
-        <span />
-        <span />
-        <span />
-      </div>
-      <div className="mini-metrics">
-        <MiniMetric icon={<Users size={13} />} label="Sent." value={town.publicSentiment} max={100} />
-        <MiniMetric icon={<ShieldCheck size={13} />} label="Trust" value={town.socialTrust} max={100} />
-        <MiniMetric icon={<HeartPulse size={13} />} label="Pressure" value={stressIndex} max={100} reverse />
-      </div>
-      <p>{town.latestEvent}</p>
-      <div className="policy-badges">
-        {activePolicies.map((policy) => (
-          <span key={policy.id}>{policy.status === "pending" ? "Voting" : "Applied"}</span>
-        ))}
-      </div>
-    </button>
+      <circle className="town-region" cx={position.x} cy={position.y} r={radius} />
+      <circle className="town-core" cx={position.x} cy={position.y} r={Math.max(10, radius - 18)} />
+      <rect className="town-label-bg" x={position.x - 70} y={position.y + labelYOffset - 19} width="140" height="38" rx="8" />
+      <text className="town-label" x={position.x} y={position.y + labelYOffset - 4}>
+        {town.name}
+      </text>
+      <text className="town-sub-label" x={position.x} y={position.y + labelYOffset + 12}>
+        {statusLabel[town.visualState]} / P{stressIndex}
+      </text>
+      {activePolicy ? (
+        <text className="town-policy-dot" x={position.x + radius - 2} y={position.y - radius + 8}>
+          {activePolicy.status === "pending" ? "V" : "✓"}
+        </text>
+      ) : null}
+    </g>
   );
 }
 
@@ -1022,53 +935,6 @@ function PolicyEvalPanel({ evaluation }: { evaluation?: PolicyEvaluation }) {
       <p>{evaluation.verdict}</p>
       <small>Risk: {evaluation.risk}</small>
       <small>Surprise: {evaluation.surprisingEffect}</small>
-    </section>
-  );
-}
-
-function FlipbookPanel({ frames }: { frames: FlipbookFrame[] }) {
-  const fallbackFrames = frames.length
-    ? frames
-    : [
-        {
-          id: "fallback-before",
-          frameType: "before",
-          caption: "Before",
-          prompt: "Town snapshot prompt appears after an applied policy."
-        },
-        {
-          id: "fallback-impact",
-          frameType: "impact",
-          caption: "Impact",
-          prompt: "Immediate policy impact prompt appears here."
-        },
-        {
-          id: "fallback-medium",
-          frameType: "medium_term",
-          caption: "Medium term",
-          prompt: "Medium-term outcome prompt appears here."
-        }
-      ];
-
-  return (
-    <section className="dock-panel flipbook-panel">
-      <div className="panel-title">
-        <Sparkles size={17} />
-        <span>Policy Flipbook</span>
-      </div>
-      <div className="frame-row">
-        {fallbackFrames.map((frame, index) => (
-          <article key={frame.id} className={`flip-frame frame-${index}`}>
-            <div className="frame-art">
-              <span />
-              <span />
-              <span />
-            </div>
-            <strong>{frame.caption}</strong>
-            <p>{frame.prompt}</p>
-          </article>
-        ))}
-      </div>
     </section>
   );
 }
